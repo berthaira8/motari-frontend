@@ -34,8 +34,8 @@ import ChatWidget from '../components/ChatWidget';
 // STEP 1: Download images and put them in src/assets/
 // STEP 2: Uncomment the imports below and remove the placeholder divs
 
-// import heroImg from '../assets/hero.jpg';
-// import aboutImg from '../assets/about.jpg';
+import heroImg from '../images/hero.jpg';
+import aboutImg from '../images/about.jpg';
 // import t1Img from '../assets/jean.jpg';
 // import t2Img from '../assets/amina.jpg';
 // import t3Img from '../assets/emmanuel.jpg';
@@ -163,10 +163,7 @@ export default function HomePage() {
                <img src={heroImg} alt="MMS Rwanda" className="hero-img" />
         */}
         <div className="hero-visual">
-          <div className="hero-img-placeholder">
-            <span>📸</span>
-            <p>Add hero.jpg<br/>here</p>
-          </div>
+          <img src={heroImg} alt="MMS Rwanda" className="hero-img" />
           <div className="hero-card">
             <div className="hero-card-header">🏍️ Live Ride</div>
             <div className="hero-card-row"><span>Status</span><span className="badge-live">● Active</span></div>
@@ -213,10 +210,7 @@ export default function HomePage() {
             4. Replace the placeholder div below with:
                <img src={aboutImg} alt="About MMS" className="about-img" />
         */}
-        <div className="about-img-placeholder">
-          <span>📸</span>
-          <p>Add about.jpg<br/>here</p>
-        </div>
+        <img src={aboutImg} alt="About MMS" className="about-img" />
 
         <div className="about-text">
           <div className="section-label">{t('aboutLabel')}</div>
