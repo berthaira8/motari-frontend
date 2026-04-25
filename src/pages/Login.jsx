@@ -1,40 +1,25 @@
-import React, { useState, useContext, useEffect } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Login = () => {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const { login, loginWithToken } = useContext(AuthContext);
-  const navigate = useNavigate();
   const [error, setError] = useState('');
+  const navigate = useNavigate();
 
-  // Handle Google OAuth redirect — backend sends ?token=xxx back here
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
-    if (token) {
-      loginWithToken(token).then(result => {
-        if (result.success) navigate('/dashboard');
-        else setError('Google login failed. Please try again.');
-      });
-    }
-  }, []);
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const result = await login({ identifier, password });
-    if (result.success) {
-      const user = JSON.parse(localStorage.getItem('user'));
-      if (user?.role === 'ADMIN') navigate('/admin');
-      else navigate('/dashboard');
-    }
-    else if (result.needsVerification) navigate('/verify-email', { state: { userId: result.userId, email: identifier } });
-    else setError(result.message || 'Login failed');
-  };
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const user = users.find(u => (u.email === identifier || u.phone === identifier) && u.password === password);
 
-  const handleGoogle = () => {
-    window.location.href = 'http://localhost:5000/api/auth/google';
+    if (!user) {
+      setError('Invalid email/phone or password.');
+      return;
+    }
+
+    localStorage.setItem('user', JSON.stringify(user));
+    if (user.role === 'ADMIN') navigate('/admin');
+    else navigate('/dashboard');
   };
 
   return (
@@ -44,13 +29,6 @@ const Login = () => {
           <h2>MMS Rwanda</h2>
           <p>Sign in to your account</p>
         </div>
-
-        <button onClick={handleGoogle} className="social-login-btn">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="G" />
-          Continue with Google
-        </button>
-
-        <div className="divider">OR</div>
 
         {error && <div className="alert alert-error">{error}</div>}
 
@@ -67,7 +45,6 @@ const Login = () => {
         </form>
 
         <div className="auth-links">
-          <Link to="/forgot-password">Forgot Password?</Link>
           <Link to="/register">Create account</Link>
         </div>
       </div>

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import API from '../api/axios.js';
 
 const Register = () => {
   const [formData, setFormData] = useState({ fullName: '', email: '', phone: '', password: '', role: 'PASSENGER' });
@@ -8,19 +7,23 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleRegister = async (e) => {
+  const handleRegister = (e) => {
     e.preventDefault();
     setLoading(true); setError('');
-    try {
-      const res = await API.post('/auth/register', formData);
-      navigate('/verify-email', { state: { userId: res.data.userId, email: formData.email } });
-    } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.');
-    } finally { setLoading(false); }
-  };
 
-  const handleGoogle = () => {
-    window.location.href = 'http://localhost:5000/api/auth/google';
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const exists = users.find(u => u.email === formData.email || u.phone === formData.phone);
+    if (exists) {
+      setError('An account with this email or phone already exists.');
+      setLoading(false);
+      return;
+    }
+
+    const newUser = { ...formData, id: Date.now() };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+    setLoading(false);
+    navigate('/login');
   };
 
   return (
@@ -30,13 +33,6 @@ const Register = () => {
           <h2>Get Started</h2>
           <p>Join the MMS community today</p>
         </div>
-
-        <button onClick={handleGoogle} className="social-login-btn">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="G" />
-          Sign up with Google
-        </button>
-
-        <div className="divider">OR REGISTER WITH EMAIL</div>
 
         {error && <div className="alert alert-error">{error}</div>}
 
